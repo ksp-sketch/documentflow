@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Главная - Документооборот</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f4f4f4; }
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 { font-size: 24px; }
+        .user-info { display: flex; align-items: center; gap: 20px; }
+        .logout-btn {
+            background: #e74c3c;
+            color: white;
+            padding: 8px 16px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .nav {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .nav a {
+            padding: 10px 20px;
+            background: #ecf0f1;
+            text-decoration: none;
+            color: #333;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+        .nav a:hover { background: #3498db; color: white; }
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .card h3 { margin-bottom: 15px; color: #2c3e50; }
+        .card .count {
+            font-size: 48px;
+            font-weight: bold;
+            color: #3498db;
+            margin: 20px 0;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .btn:hover { background: #2980b9; }
+        .role-badge {
+            background: #e74c3c;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>Система электронного документооборота</h1>
+    <div class="user-info">
+        <span>Привет, <span th:text="${user.fullName}"></span>!</span>
+        <span class="role-badge" th:text="${user.role}"></span>
+        <a href="/logout" class="logout-btn">Выйти</a>
+    </div>
+</div>
+
+<div class="container">
+    <div class="nav">
+        <a href="/documents/create">➕ Создать документ</a>
+        <a href="/documents/my">📄 Мои документы</a>
+        <a href="/documents/waiting">⏳ Ждут моего согласования</a>
+        <a href="/documents/my">📊 Все мои документы</a>
+        <a href="/admin/users" sec:authorize="hasRole('ADMIN')">👑 Управление пользователями</a>
+        <a href="/admin/documents" sec:authorize="hasRole('ADMIN')">📋 Все документы</a>
+    </div>
+
+    <div class="dashboard">
+        <div class="card">
+            <h3>Мои документы</h3>
+            <div class="count" th:text="${myDocumentsCount}">0</div>
+            <a href="/documents/my" class="btn">Посмотреть все</a>
+        </div>
+
+        <div class="card">
+            <h3>На согласовании</h3>
+            <div class="count" th:text="${waitingCount}">0</div>
+            <a href="/documents/waiting" class="btn">Согласовать</a>
+        </div>
+
+        <div class="card">
+            <h3>Создать документ</h3>
+            <p style="margin: 20px 0; color: #666;">Выберите тип документа</p>
+            <a href="/documents/create" class="btn">Создать →</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

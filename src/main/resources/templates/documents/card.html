@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${document.title}">Карточка документа</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f4f4f4; }
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .info-row {
+            display: flex;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .info-label {
+            width: 150px;
+            font-weight: bold;
+            color: #666;
+        }
+        .info-value { flex: 1; color: #333; }
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .actions {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+        }
+        .btn-approve {
+            background: #27ae60;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        .btn-reject {
+            background: #e74c3c;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .history-item {
+            padding: 10px;
+            border-left: 3px solid #3498db;
+            margin-bottom: 10px;
+            background: #f9f9f9;
+        }
+        .history-date {
+            font-size: 12px;
+            color: #999;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #3498db;
+            text-decoration: none;
+        }
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>Карточка документа</h1>
+    <a href="/" style="color: white; text-decoration: none;">← На главную</a>
+</div>
+
+<div class="container">
+    <div class="card">
+        <div class="info-row">
+            <div class="info-label">Название:</div>
+            <div class="info-value" th:text="${document.title}">-</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">Тип:</div>
+            <div class="info-value" th:text="${document.type}">-</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">Автор:</div>
+            <div class="info-value" th:text="${document.author.fullName}">-</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">Подразделение:</div>
+            <div class="info-value" th:text="${document.department}">-</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">Срок:</div>
+            <div class="info-value" th:text="${#temporals.format(document.deadline, 'dd.MM.yyyy')}">-</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">Статус:</div>
+            <div class="info-value">
+                <span class="status" th:classappend="'status-' + ${#strings.toLowerCase(document.status)}" th:text="${document.status}">-</span>
+            </div>
+        </div>
+        <div class="info-row" th:if="${document.currentApprover != null}">
+            <div class="info-label">Текущий согласующий:</div>
+            <div class="info-value" th:text="${document.currentApprover.fullName}">-</div>
+        </div>
+        <div class="info-row" th:if="${document.filePath}">
+            <div class="info-label">Вложение:</div>
+            <div class="info-value">
+                <a th:href="@{'/uploads/' + ${#strings.replace(document.filePath, 'uploads/', '')}}" target="_blank">Скачать файл</a>
+            </div>
+        </div>
+
+        <div class="actions" th:if="${canApprove}">
+            <h3>Действия</h3>
+            <form method="post" th:action="@{/documents/{id}/approve(id=${document.id})}" style="display: inline;">
+                <textarea name="comment" placeholder="Комментарий к согласованию..."></textarea>
+                <button type="submit" class="btn-approve">✅ Согласовать</button>
+            </form>
+            <form method="post" th:action="@{/documents/{id}/reject(id=${document.id})}" style="display: inline;">
+                <textarea name="comment" placeholder="Причина отклонения..."></textarea>
+                <button type="submit" class="btn-reject">❌ Отклонить</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>История действий</h3>
+        <div th:each="h : ${history}" class="history-item">
+            <div><strong th:text="${h.action}">Действие</strong>: <span th:text="${h.comment}">Комментарий</span></div>
+            <div class="history-date">
+                Пользователь: <span th:text="${h.user.fullName}">-</span> |
+                Дата: <span th:text="${#temporals.format(h.createdAt, 'dd.MM.yyyy HH:mm')}">-</span>
+            </div>
+        </div>
+        <div th:if="${history.isEmpty()}">Нет истории</div>
+    </div>
+
+    <a href="javascript:history.back()" class="back-link">← Назад</a>
+</div>
+</body>
+</html>

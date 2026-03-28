@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Выбор типа документа</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f4f4f4; }
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .container { max-width: 800px; margin: 50px auto; padding: 0 20px; }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .card h2 { color: #2c3e50; margin-bottom: 10px; }
+        .card p { color: #666; }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #3498db;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+<div class="header">
+    <h1>Создание документа</h1>
+    <a href="/" style="color: white; text-decoration: none;">← На главную</a>
+</div>
+
+<div class="container">
+    <div class="card" onclick="location.href='/documents/create/statement'">
+        <h2>📄 Заявление</h2>
+        <p>Создание заявления на индивидуальный учебный план</p>
+    </div>
+
+    <div class="card" onclick="location.href='/documents/create/memo'">
+        <h2>📝 Служебная записка</h2>
+        <p>Создание служебной записки</p>
+    </div>
+
+    <div class="card" onclick="location.href='/documents/create/approval-request'">
+        <h2>✓ Запрос на согласование</h2>
+        <p>Создание карточки согласования</p>
+    </div>
+
+    <a href="/" class="back-link">← Вернуться на главную</a>
+</div>
+</body>
+</html>
